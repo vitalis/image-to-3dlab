@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Animation commands accept rig names and bone maps for different characters.
 
 ### Fixed
+- Interrupted pod smoke tests report an incomplete run and preserve finished steps.
 - Retargeting exports short clips when there are too few frames to blend into a loop.
 - Hunyuan generation stays offline and checks for weights in the selected checkout.
 - The add-on command reports filesystem errors when removal fails.
