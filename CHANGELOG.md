@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Merge gate requires lint, Linux, macOS, Windows, Apple MLX and combined coverage to pass before badge publication and can be required on main.
 
 ### Fixed
+- Attack and walk animation commands preserve other rigs’ animations, saved clips, and animation-strip references when replacing a take.
 - Blender normal repair exports only its private scene, keeping unrelated scene objects out of the repaired model.
 - Local coverage merging rejects reports collected before root installers, launchers or other versionable root files changed.
 - Live asset previews, turntables, and mesh baking restore the previous Blender scene after a failure.
