@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Animation commands accept rig names and bone maps for different characters.
 
 ### Fixed
+- Live asset previews, turntables, and mesh baking restore the previous Blender scene after a failure.
 - TRELLIS setup detects stale compatibility helpers and refreshes them when patches are reapplied.
 - TRELLIS on Mac refuses to run if its background remover is assigned anywhere else in the pipeline.
 - **Walks no longer raise the arms on short, wide characters** (`scripts/arm_clearance.py`): a body that measured thicker than the gap its arms leave at rest (a caped frog, a robed mushroom) pushed every walk's arms out like wings, 60-105 degrees. The body outline is now trimmed to that rest-pose gap, so arms swing at about the angle the character was built with.
