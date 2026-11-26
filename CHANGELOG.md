@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Animation commands accept rig names and bone maps for different characters.
+
 ### Fixed
 - TRELLIS setup detects stale compatibility helpers and refreshes them when patches are reapplied.
 - TRELLIS on Mac refuses to run if its background remover is assigned anywhere else in the pipeline.
