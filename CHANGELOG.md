@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Studio asks which move to play when a model contains multiple saved animations.
 
 ### Fixed
+- On Windows, Finish now reports which job is busy when it rejects a small upload.
 - The comparison render command accepts Windows drive paths with or without labels.
 - The TRELLIS.2 Mac installer shows command help on any platform.
 - Loading joint markers and checking rig weights use the active Blender scene, so markers in another scene cannot change the result.

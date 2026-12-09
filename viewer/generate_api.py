@@ -4283,7 +4283,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             waiting = self._claim("finish")
             if waiting:
-                self._send_json(409, {"error": waiting})
+                self._refuse(409, waiting)
                 return
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 768 * 1024 * 1024:

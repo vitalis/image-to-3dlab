@@ -377,7 +377,7 @@ def _an_add_on_tool_is_running(monkeypatch, _tmp_path):
     (_an_add_on_tool_is_running, "an add-on is running"),
 ])
 def test_finish_waits_for_every_other_big_job_not_only_the_ones_it_listed(
-        studio, blender, monkeypatch, tmp_path, something_else_runs, words):
+        studio, blender, monkeypatch, tmp_path, something_else_runs, words, body_read_at_the_answer):
     # Finish kept its own list of what to wait for (a generation, setup, a prop bake, a rig run),
     # written before pictures, rebinds, skins and add-on tools joined the shared rule. It started
     # beside any of those; resuming a Finish run already asked the shared rule.
@@ -385,6 +385,8 @@ def test_finish_waits_for_every_other_big_job_not_only_the_ones_it_listed(
 
     assert _post(studio, "/api/finish", {"settings": "{}"}, {"asset": ("knight.glb", GLB)}) == (
         409, {"error": f"{words}; wait for it to finish"})
+    [(read, length)] = body_read_at_the_answer
+    assert read == length > 0
     assert studio.started == [] and not any((studio.output / "finish").glob("*"))
 
 
