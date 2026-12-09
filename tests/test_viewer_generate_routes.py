@@ -464,11 +464,17 @@ def test_props_refuses_a_missing_or_oversized_upload_before_reading_it(studio, l
         400, {"error": "prop sheet is missing or larger than 768 MiB"})
 
 
-def test_props_waits_for_another_big_job(studio, monkeypatch, tmp_path):
+@pytest.mark.parametrize("turn", [False, True], ids=["prop sheet", "turn one prop"])
+def test_props_waits_for_another_big_job(studio, monkeypatch, tmp_path, turn, body_read_at_the_answer):
     _a_picture_is_being_made(monkeypatch, tmp_path)
 
-    assert _post(studio, "/api/props", {"settings": "{}"}, {"asset": ("sheet.glb", GLB)}) == (
-        409, {"error": "a picture is being made; wait for it to finish"})
+    if turn:
+        response = _send(studio, "/api/props/runs/tavern/turn", {"prop": "barrel"})
+    else:
+        response = _post(studio, "/api/props", {"settings": "{}"}, {"asset": ("sheet.glb", GLB)})
+    assert response == (409, {"error": "a picture is being made; wait for it to finish"})
+    [(read, length)] = body_read_at_the_answer
+    assert read == length > 0
     assert studio.started == [] and _folders(studio) == []
 
 
@@ -618,7 +624,7 @@ def test_an_engine_is_not_set_up_rebuilt_or_removed_during_another_setup(studio,
 @pytest.mark.parametrize("action, another_setup", [("remove", False), ("remove", True), ("download", True)],
                          ids=["removed", "remove refused", "download refused"])
 def test_an_engine_action_is_answered_once_the_setup_lock_is_free(
-        studio, engines, monkeypatch, action, another_setup):
+        studio, engines, monkeypatch, action, another_setup, body_read_at_the_answer):
     # The answer was written while the lock every setup start waits on was still held: a client
     # slow to read it held up every other setup start. Only the deleting needs the lock.
     if another_setup:
@@ -634,6 +640,8 @@ def test_an_engine_action_is_answered_once_the_setup_lock_is_free(
 
     assert status == (409 if another_setup else 200)
     assert held == [False]
+    [(read, length)] = body_read_at_the_answer
+    assert read == length > 0
 
 
 def _another_setup_runs(monkeypatch, _tmp_path):
@@ -682,7 +690,7 @@ LOCK_FREE_CASES = [
 @pytest.mark.parametrize("route, situation, status", LOCK_FREE_CASES, ids=[
     f"{route.removeprefix('/api/')} {situation.__name__.strip('_')}" for route, situation, _ in LOCK_FREE_CASES])
 def test_a_setup_start_or_a_finish_resume_is_answered_once_the_setup_lock_is_free(
-        studio, installers, monkeypatch, tmp_path, route, situation, status):
+        studio, installers, monkeypatch, tmp_path, route, situation, status, body_read_at_the_answer):
     # Each of these wrote its answer, a refusal most of all, while the lock every setup start
     # waits on was still held: a client slow to read it held up every other setup start.
     # Only deciding and putting the setup on the books need the lock.
@@ -698,6 +706,8 @@ def test_a_setup_start_or_a_finish_resume_is_answered_once_the_setup_lock_is_fre
 
     assert answered == status
     assert held == [False]
+    [(read, length)] = body_read_at_the_answer
+    assert read == length > 0
 
 
 class _CountingReader:
@@ -1127,12 +1137,15 @@ def test_each_of_these_starts_is_let_through_when_nothing_else_runs(studio, work
 
 
 @each_start
-def test_each_of_these_starts_waits_for_another_big_job(studio, workshop, monkeypatch, tmp_path, ask, held_at, words):
+def test_each_of_these_starts_waits_for_another_big_job(
+        studio, workshop, monkeypatch, tmp_path, ask, held_at, words, body_read_at_the_answer):
     _an_add_on_tool_is_running(monkeypatch, tmp_path)
 
     status, answer = ask(studio, workshop)
 
     assert (status, answer["error"]) == (409, "an add-on is running; wait for it to finish")
+    [(read, length)] = body_read_at_the_answer
+    assert read == length > 0
     assert _on_the_books(workshop) == [] and studio.started == []
 
 

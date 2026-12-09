@@ -3093,6 +3093,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._send_json(*fixspot_api.answer(handler, OUTPUT_ROOT, payload))
             return
         if parts == ["api", "blender", "install"]:
+            self._skip_small_body()
             self._start_blender_install()
             return
         if parts == ["api", "models-folder"]:
@@ -3106,6 +3107,7 @@ class Handler(SimpleHTTPRequestHandler):
             self._send_json(200, models_home.describe(MODELS_STARTED_WITH, MODELS_SETTING_REPO))
             return
         if parts == ["api", "gltfpack", "install"]:
+            self._skip_small_body()
             self._start_gltfpack_install()
             return
         if parts == ["api", "hf", "sign-in"]:
@@ -3117,9 +3119,11 @@ class Handler(SimpleHTTPRequestHandler):
             self._send_json(*hf_sign_in_response(payload))
             return
         if parts == ["api", "setup", "run"]:
+            self._skip_small_body()
             self._start_setup()
             return
         if len(parts) == 4 and parts[:2] == ["api", "setup"] and parts[3] in {"download", "rebuild", "cancel", "remove"}:
+            self._skip_small_body()
             self._backend_download(parts[2], parts[3])
             return
         if parts == ["api", "generate"]:
@@ -4143,7 +4147,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             waiting = self._claim("rebind")
             if waiting:
-                self._send_json(409, {"error": waiting})
+                self._refuse(409, waiting)
                 return
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 768 * 1024 * 1024:
@@ -4206,7 +4210,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             blocked = self._animate_blocked()
             if blocked:
-                self._send_json(409, {"error": blocked})
+                self._refuse(409, blocked)
                 return
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 512 * 1024 * 1024:
@@ -4247,7 +4251,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             blocked = self._animate_blocked()
             if blocked:
-                self._send_json(409, {"error": blocked})
+                self._refuse(409, blocked)
                 return
             length = int(self.headers.get("Content-Length", "0"))
             try:
@@ -4442,7 +4446,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             busy = self._claim("props")
             if busy:
-                self._send_json(409, {"error": busy})
+                self._refuse(409, busy)
                 return
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 768 * 1024 * 1024:
@@ -4495,7 +4499,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             busy = self._claim("props")
             if busy:
-                self._send_json(409, {"error": busy})
+                self._refuse(409, busy)
                 return
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 4096:
