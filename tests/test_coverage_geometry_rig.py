@@ -1,5 +1,7 @@
 """Test shared rig decisions without loading Blender."""
 
+from unittest.mock import patch
+
 import numpy as np
 import pytest
 
@@ -235,7 +237,9 @@ def test_retarget_cli_keys_motion_and_exports_without_blender(
     if flags:
         argv.extend(["--blend", str(blend)])
     monkeypatch.setattr(sys, "argv", argv)
-    run_path(kimodo_retarget.__file__, run_name="__main__")
+    with patch("os._exit") as exit_process:
+        run_path(kimodo_retarget.__file__, run_name="__main__")
+    exit_process.assert_called_once_with(0)
     reported = capsys.readouterr().out
     assert calls[:3] == ["reset", "import", "export"]
     assert output.read_bytes() == b"adapter"
@@ -311,7 +315,9 @@ def test_clean_cli_filters_meshes_and_exports_rebalanced_weights(cleanable_mesh,
     monkeypatch.setattr(sys, "argv", [
         "clean_skin_weights", "--in", str(source), "--out", str(output), "--max-hops", "0",
     ])
-    run_path(clean_skin_weights.__file__, run_name="__main__")
+    with patch("os._exit") as exit_process:
+        run_path(clean_skin_weights.__file__, run_name="__main__")
+    exit_process.assert_called_once_with(0)
     assert calls == ["reset", "import", "export"]
     assert output.read_bytes() == b"fixture"
     assert "cleaned skin weights on 1 vertices" in capsys.readouterr().out
